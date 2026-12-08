@@ -56,8 +56,8 @@
     <div class="record-dropdown" id="recordDropdown" aria-label="Duas"></div>
   </nav>
   <main class="card">
-    <button class="vinyl-btn" id="vinylBtn" type="button" aria-label="Play dua" aria-pressed="false"><span class="vinyl" id="vinyl" aria-hidden="true"><span class="vinyl-art" id="vinylArt"></span><span class="vinyl-hole"></span></span></button>
-    <h1 id="title">Dua Mashlool</h1><p class="subtitle" id="subtitle">Shia Dua Recitation</p>
+    <button class="vinyl-btn" id="vinylBtn" type="button" aria-label="Play adhan" aria-pressed="false"><span class="vinyl" id="vinyl" aria-hidden="true"><span class="vinyl-art" id="vinylArt"></span><span class="vinyl-hole"></span></span></button>
+    <h1 id="title">Shia Adhan</h1><p class="subtitle" id="subtitle">Traditional Shia Adhan Recitation</p>
     <div class="playback-controls" role="group" aria-label="Playback controls">
       <button class="transport-btn" id="restartBtn" type="button" aria-label="Restart recitation" title="Restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/><path d="M12 7v5l3 2"/></svg></button>
       <span class="status-text" id="statusText" aria-live="polite">Tap the record to play</span>
@@ -67,9 +67,8 @@
   </main>
   <div class="hidden-audio" aria-hidden="true"><div id="ytplayer"></div></div>
   <script>
-    // Replace these YouTube IDs with preferred recitations if desired.
     const cards = {
-      mashlool: { title: "Dua Mashlool", subtitle: "دعاء المشلول", image: "1.jpg", videoId: "dthrmO0PAgo" },
+      adhan: { title: "Shia Adhan", subtitle: "Traditional Shia Adhan Recitation", image: "1.jpg", videoId: "uVXUp5f2dvo" },
       ashura: { title: "Ziyarat Ashura", subtitle: "زيارة عاشوراء", image: "2.jpg", videoId: "1eLHZ7JwQBA" },
       tawassul: { title: "Dua Tawassul", subtitle: "دعاء التوسل", image: "3.jpg", videoId: "N63Tp3PrwAU" },
       kumail: { title: "Dua Kumail", subtitle: "دعاء كميل", image: "4.jpg", videoId: "mZ0QlAOGaLM" },
@@ -77,7 +76,7 @@
       ahad: { title: "Dua Ahad", subtitle: "دعاء العهد", image: "6.jpg", videoId: "48edK7csSXI" }
     };
     const params = new URLSearchParams(location.search);
-    let key = cards[params.get("card")] ? params.get("card") : "mashlool";
+    let key = cards[params.get("card")] ? params.get("card") : "adhan";
     let data = cards[key];
     const menu = document.getElementById("recordMenu"), menuToggle = document.getElementById("menuToggle"), dropdown = document.getElementById("recordDropdown");
     Object.entries(cards).forEach(([cardKey, card]) => {
@@ -99,7 +98,7 @@
     let player, isPlaying = false, isSeeking = false, duration = 0;
     const vinyl = document.getElementById("vinyl"), vinylBtn = document.getElementById("vinylBtn"), statusText = document.getElementById("statusText"), slider = document.getElementById("progressSlider");
     function formatTime(seconds) { seconds = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0; return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`; }
-    function setPlaying(playing) { isPlaying = playing; vinyl.classList.toggle("playing", playing); vinylBtn.setAttribute("aria-pressed", String(playing)); vinylBtn.setAttribute("aria-label", playing ? "Pause dua" : "Play dua"); statusText.textContent = playing ? "Playing recitation" : "Paused"; }
+    function setPlaying(playing) { isPlaying = playing; vinyl.classList.toggle("playing", playing); vinylBtn.setAttribute("aria-pressed", String(playing)); vinylBtn.setAttribute("aria-label", playing ? "Pause adhan" : "Play adhan"); statusText.textContent = playing ? "Playing adhan" : "Paused"; }
     function updateProgress() { if (!player || typeof player.getCurrentTime !== "function") return; duration = player.getDuration() || duration; const current = player.getCurrentTime() || 0; if (!isSeeking) { slider.max = Math.max(1, Math.floor(duration)); slider.value = Math.floor(current); slider.style.setProperty("--progress", `${duration ? current / duration * 100 : 0}%`); } document.getElementById("elapsedTime").textContent = formatTime(current); document.getElementById("remainingTime").textContent = `-${formatTime(Math.max(0, duration - current))}`; }
     slider.addEventListener("input", () => { isSeeking = true; const value = Number(slider.value); slider.style.setProperty("--progress", `${duration ? value / duration * 100 : 0}%`); document.getElementById("elapsedTime").textContent = formatTime(value); document.getElementById("remainingTime").textContent = `-${formatTime(Math.max(0, duration - value))}`; });
     slider.addEventListener("change", () => { if (player && duration) player.seekTo(Number(slider.value), true); isSeeking = false; updateProgress(); });
