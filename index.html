@@ -7,36 +7,36 @@
   <title>Dua NFC Vinyl Player</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #101513; color: #f4f7f5; text-align: center; padding: 20px; }
-    .bg-blur { position: fixed; inset: -24px; z-index: 0; background-size: cover; background-position: center; filter: blur(34px) brightness(.35) saturate(.72); transform: scale(1.05); pointer-events: none; transition: background-image .3s ease; }
+    body { min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow-x: hidden; background: #101513; color: #f4f7f5; text-align: center; padding: 20px; }
+    .bg-blur { position: fixed; inset: -24px; z-index: 0; background-size: cover; background-position: center; filter: blur(34px) brightness(.35) saturate(.72); transform: scale(1.05); pointer-events: none; }
     .bg-shade { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(110deg, rgba(10,18,16,.68), rgba(7,11,10,.48)); }
     .record-menu { position: fixed; inset: 0 auto 0 0; width: min(320px, 42vw); z-index: 5; text-align: left; pointer-events: none; }
     .menu-toggle { position: absolute; top: 12px; left: 12px; width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: transparent; color: #fff; cursor: pointer; pointer-events: auto; }
     .menu-toggle::before { content: ""; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 7px solid currentColor; transform: rotate(180deg); transition: transform .2s; }
     .menu-toggle[aria-expanded="false"]::before { transform: none; }
-    .menu-toggle:focus-visible, .record-choice:focus-visible, .vinyl-btn:focus-visible, .transport-btn:focus-visible, .progress-slider:focus-visible { outline: 2px solid #e8d9ad; outline-offset: 3px; }
+    .menu-toggle:focus-visible, .record-choice:focus-visible, .vinyl-btn:focus-visible, .transport-btn:focus-visible, .progress-slider:focus-visible, .youtube-link:focus-visible { outline: 2px solid #e8d9ad; outline-offset: 3px; }
     .record-dropdown { position: absolute; top: 54px; left: 16px; width: min(282px, calc(100vw - 32px)); max-height: calc(100vh - 70px); overflow-y: auto; padding: 0 0 8px; pointer-events: auto; }
     .record-menu:not(.open) .record-dropdown { display: none; }
     .record-choice { width: 100%; min-height: 72px; display: flex; align-items: center; gap: 13px; padding: 7px 10px; border: 0; border-radius: 11px; color: #f4f7f5; background: transparent; text-align: left; font-size: .9rem; cursor: pointer; }
     .record-choice:hover, .record-choice[aria-current="true"] { background: rgba(5,12,10,.78); }
     .mini-vinyl { width: 58px; height: 58px; flex: 0 0 58px; display: grid; place-items: center; border: 2px solid #292929; border-radius: 50%; background: repeating-radial-gradient(circle, #282828 0 2px, #151515 2.5px 4px); }
     .mini-art { width: 29px; height: 29px; border-radius: 50%; background-size: cover; background-position: center; border: 2px solid #c9bd91; }
-    .card { position: relative; z-index: 2; width: min(360px, 100%); padding: 28px 26px 24px; background: rgba(18,24,22,.58); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.17); border-radius: 24px; box-shadow: 0 20px 70px rgba(0,0,0,.35); }
-    .vinyl-btn { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; display: block; margin: 0 auto 20px; border-radius: 50%; }
+    .card { position: relative; z-index: 2; width: min(380px, 100%); padding: 26px 26px 22px; background: rgba(18,24,22,.72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.17); border-radius: 24px; box-shadow: 0 20px 70px rgba(0,0,0,.35); }
+    .vinyl-btn { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; display: block; margin: 0 auto 17px; border-radius: 50%; }
     .vinyl { width: 214px; height: 214px; max-width: 62vw; max-height: 62vw; display: grid; place-items: center; position: relative; border-radius: 50%; background: radial-gradient(circle at 27% 20%, rgba(255,255,255,.18), transparent 18%), repeating-radial-gradient(circle, #242424 0 2px, #101010 2.5px 4px); box-shadow: 0 12px 30px rgba(0,0,0,.48); animation: spin 8s linear infinite; animation-play-state: paused; }
     .vinyl::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: linear-gradient(125deg, rgba(255,255,255,.18), transparent 20% 58%, rgba(255,255,255,.05) 67%, transparent 80%); pointer-events: none; }
     .vinyl.playing { animation-play-state: running; }
     .vinyl-art { width: 94px; height: 94px; border-radius: 50%; background-color: #26352c; background-size: cover; background-position: center; border: 4px solid #c9bd91; box-shadow: 0 0 0 2px rgba(255,255,255,.15); position: relative; }
     .vinyl-hole { position: absolute; z-index: 2; width: 10px; height: 10px; border: 1px solid rgba(255,255,255,.55); border-radius: 50%; background: #080808; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    h1 { font-size: 1.4rem; line-height: 1.25; margin-bottom: 5px; letter-spacing: .2px; }
-    .subtitle { font-size: .9rem; line-height: 1.4; opacity: .78; margin-bottom: 16px; }
+    h1 { font-size: 1.4rem; line-height: 1.25; margin-bottom: 5px; }
+    .subtitle { font-size: .9rem; line-height: 1.4; opacity: .78; margin-bottom: 12px; }
     .playback-controls { display: grid; grid-template-columns: 48px minmax(0,1fr) 48px; align-items: center; width: 100%; min-height: 48px; margin-bottom: 8px; }
     .transport-btn { width: 48px; height: 48px; display: grid; place-items: center; padding: 6px; border: 0; border-radius: 50%; color: rgba(244,247,245,.94); background: transparent; cursor: pointer; }
     .transport-btn:hover { color: #fff; transform: scale(1.08); }
     .transport-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-    .status-text { min-width: 0; color: rgba(244,247,245,.82); font-size: .78rem; white-space: nowrap; }
-    .progress-wrap { width: 100%; }
+    .status-text { min-width: 0; color: rgba(244,247,245,.88); font-size: .78rem; line-height: 1.3; }
+    .progress-wrap { width: 100%; margin-bottom: 14px; }
     .time-labels { display: flex; justify-content: space-between; color: rgba(244,247,245,.75); font-size: .73rem; font-variant-numeric: tabular-nums; margin-bottom: 2px; }
     .progress-slider { display: block; width: 100%; height: 14px; margin: 0; appearance: none; -webkit-appearance: none; background: transparent; cursor: pointer; touch-action: pan-y; }
     .progress-slider::-webkit-slider-runnable-track { height: 2px; border-radius: 999px; background: linear-gradient(to right, #d5c59a 0 var(--progress,0%), rgba(255,255,255,.3) var(--progress,0%) 100%); }
@@ -44,28 +44,36 @@
     .progress-slider::-moz-range-progress { height: 2px; background: #d5c59a; }
     .progress-slider::-webkit-slider-thumb { width: 10px; height: 10px; margin-top: -4px; appearance: none; -webkit-appearance: none; border: 1px solid #f4f7f5; border-radius: 50%; background: #bcae83; }
     .progress-slider::-moz-range-thumb { width: 10px; height: 10px; border: 1px solid #f4f7f5; border-radius: 50%; background: #bcae83; }
-    .hidden-audio { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    @media (max-width: 600px) { body { padding: 16px; } .record-menu { width: 100%; } .record-dropdown { left: 12px; top: 52px; width: min(270px, calc(100vw - 24px)); max-height: 42vh; } .card { padding: 24px 20px 20px; } }
+    /* YouTube requires an embedded player viewport of at least 200 x 200 pixels. */
+    .youtube-wrap { width: 200px; height: 200px; max-width: 100%; margin: 0 auto; overflow: hidden; border-radius: 12px; background: #080b09; box-shadow: 0 4px 18px rgba(0,0,0,.32); }
+    #ytplayer { display: block; width: 200px; height: 200px; border: 0; }
+    .youtube-note { margin-top: 7px; color: rgba(244,247,245,.62); font-size: .68rem; line-height: 1.35; }
+    .youtube-link { display: none; width: fit-content; margin: 8px auto 0; padding: 8px 12px; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; color: #f4f7f5; font-size: .8rem; text-decoration: none; }
+    .youtube-link.visible { display: block; }
+    @media (max-width: 600px) { body { padding: 14px; } .record-menu { width: 100%; } .record-dropdown { left: 12px; top: 52px; width: min(270px, calc(100vw - 24px)); max-height: 42vh; } .card { padding: 22px 18px 18px; } }
+    @media (max-height: 760px) { body { align-items: flex-start; } .card { margin: 12px auto; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } .vinyl { animation-duration: .01ms; } }
   </style>
 </head>
 <body>
   <div class="bg-blur" id="bgBlur" aria-hidden="true"></div><div class="bg-shade" aria-hidden="true"></div>
-  <nav class="record-menu open" id="recordMenu" aria-label="Choose a dua">
-    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Close dua menu" aria-expanded="true" aria-controls="recordDropdown"></button>
-    <div class="record-dropdown" id="recordDropdown" aria-label="Duas"></div>
+  <nav class="record-menu open" id="recordMenu" aria-label="Choose a recitation">
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Close recitation menu" aria-expanded="true" aria-controls="recordDropdown"></button>
+    <div class="record-dropdown" id="recordDropdown" aria-label="Recitations"></div>
   </nav>
   <main class="card">
-    <button class="vinyl-btn" id="vinylBtn" type="button" aria-label="Play adhan" aria-pressed="false"><span class="vinyl" id="vinyl" aria-hidden="true"><span class="vinyl-art" id="vinylArt"></span><span class="vinyl-hole"></span></span></button>
+    <button class="vinyl-btn" id="vinylBtn" type="button" aria-label="Play Shia Adhan" aria-pressed="false"><span class="vinyl" id="vinyl" aria-hidden="true"><span class="vinyl-art" id="vinylArt"></span><span class="vinyl-hole"></span></span></button>
     <h1 id="title">Shia Adhan</h1><p class="subtitle" id="subtitle">Traditional Shia Adhan Recitation</p>
     <div class="playback-controls" role="group" aria-label="Playback controls">
       <button class="transport-btn" id="restartBtn" type="button" aria-label="Restart recitation" title="Restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/><path d="M12 7v5l3 2"/></svg></button>
-      <span class="status-text" id="statusText" aria-live="polite">Tap the record to play</span>
+      <span class="status-text" id="statusText" aria-live="polite">Loading YouTube player…</span>
       <button class="transport-btn" id="pauseBtn" type="button" aria-label="Pause recitation" title="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
     </div>
     <div class="progress-wrap" role="group" aria-label="Recitation progress"><div class="time-labels"><span id="elapsedTime">0:00</span><span id="remainingTime">-0:00</span></div><input class="progress-slider" id="progressSlider" type="range" min="0" max="100" value="0" aria-label="Seek recitation" style="--progress:0%" /></div>
+    <div class="youtube-wrap" aria-label="YouTube audio and video player"><div id="ytplayer"></div></div>
+    <p class="youtube-note">Use the player above if playback controls do not respond.</p>
+    <a class="youtube-link" id="youtubeLink" href="#" target="_blank" rel="noopener noreferrer">Open this recitation on YouTube</a>
   </main>
-  <div class="hidden-audio" aria-hidden="true"><div id="ytplayer"></div></div>
   <script>
     const cards = {
       adhan: { title: "Shia Adhan", subtitle: "Traditional Shia Adhan Recitation", image: "1.jpg", videoId: "uVXUp5f2dvo" },
@@ -76,8 +84,8 @@
       ahad: { title: "Dua Ahad", subtitle: "دعاء العهد", image: "6.jpg", videoId: "48edK7csSXI" }
     };
     const params = new URLSearchParams(location.search);
-    let key = cards[params.get("card")] ? params.get("card") : "adhan";
-    let data = cards[key];
+    const key = cards[params.get("card")] ? params.get("card") : "adhan";
+    const data = cards[key];
     const menu = document.getElementById("recordMenu"), menuToggle = document.getElementById("menuToggle"), dropdown = document.getElementById("recordDropdown");
     Object.entries(cards).forEach(([cardKey, card]) => {
       const choice = document.createElement("button"); choice.type = "button"; choice.className = "record-choice";
@@ -86,28 +94,74 @@
       const miniArt = document.createElement("span"); miniArt.className = "mini-art"; miniArt.style.backgroundImage = `url('${card.image}')`;
       const label = document.createElement("span"); label.textContent = card.title;
       miniVinyl.append(miniArt); choice.append(miniVinyl, label);
-      choice.addEventListener("click", () => { if (cardKey === key) { menu.classList.remove("open"); menuToggle.setAttribute("aria-expanded", "false"); return; } location.href = `?card=${encodeURIComponent(cardKey)}`; });
+      choice.addEventListener("click", () => { if (cardKey !== key) location.href = `?card=${encodeURIComponent(cardKey)}`; else { menu.classList.remove("open"); menuToggle.setAttribute("aria-expanded", "false"); } });
       dropdown.append(choice);
     });
-    menuToggle.addEventListener("click", () => { const open = menu.classList.toggle("open"); menuToggle.setAttribute("aria-expanded", String(open)); menuToggle.setAttribute("aria-label", open ? "Close dua menu" : "Open dua menu"); });
-    document.addEventListener("click", event => { if (!menu.contains(event.target) && menu.classList.contains("open")) { menu.classList.remove("open"); menuToggle.setAttribute("aria-expanded", "false"); menuToggle.setAttribute("aria-label", "Open dua menu"); } });
-    document.addEventListener("keydown", event => { if (event.key === "Escape") { menu.classList.remove("open"); menuToggle.setAttribute("aria-expanded", "false"); menuToggle.setAttribute("aria-label", "Open dua menu"); } });
-    document.getElementById("title").textContent = data.title; document.getElementById("subtitle").textContent = data.subtitle;
+    menuToggle.addEventListener("click", () => { const open = menu.classList.toggle("open"); menuToggle.setAttribute("aria-expanded", String(open)); menuToggle.setAttribute("aria-label", open ? "Close recitation menu" : "Open recitation menu"); });
+    document.addEventListener("click", event => { if (!menu.contains(event.target) && menu.classList.contains("open")) { menu.classList.remove("open"); menuToggle.setAttribute("aria-expanded", "false"); menuToggle.setAttribute("aria-label", "Open recitation menu"); } });
+    document.addEventListener("keydown", event => { if (event.key === "Escape") { menu.classList.remove("open"); menuToggle.setAttribute("aria-expanded", "false"); menuToggle.setAttribute("aria-label", "Open recitation menu"); } });
+
+    document.getElementById("title").textContent = data.title;
+    document.getElementById("subtitle").textContent = data.subtitle;
+    document.getElementById("vinylBtn").setAttribute("aria-label", `Play ${data.title}`);
     document.getElementById("vinylArt").style.backgroundImage = `url('${data.image}')`;
     document.getElementById("bgBlur").style.backgroundImage = `url('${data.image}')`;
-    let player, isPlaying = false, isSeeking = false, duration = 0;
-    const vinyl = document.getElementById("vinyl"), vinylBtn = document.getElementById("vinylBtn"), statusText = document.getElementById("statusText"), slider = document.getElementById("progressSlider");
+    const statusText = document.getElementById("statusText"), vinyl = document.getElementById("vinyl"), vinylBtn = document.getElementById("vinylBtn"), slider = document.getElementById("progressSlider"), youtubeLink = document.getElementById("youtubeLink");
+    youtubeLink.href = `https://www.youtube.com/watch?v=${encodeURIComponent(data.videoId)}`;
+    let player = null, isPlaying = false, isSeeking = false, duration = 0, playerReady = false;
     function formatTime(seconds) { seconds = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0; return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`; }
-    function setPlaying(playing) { isPlaying = playing; vinyl.classList.toggle("playing", playing); vinylBtn.setAttribute("aria-pressed", String(playing)); vinylBtn.setAttribute("aria-label", playing ? "Pause adhan" : "Play adhan"); statusText.textContent = playing ? "Playing adhan" : "Paused"; }
-    function updateProgress() { if (!player || typeof player.getCurrentTime !== "function") return; duration = player.getDuration() || duration; const current = player.getCurrentTime() || 0; if (!isSeeking) { slider.max = Math.max(1, Math.floor(duration)); slider.value = Math.floor(current); slider.style.setProperty("--progress", `${duration ? current / duration * 100 : 0}%`); } document.getElementById("elapsedTime").textContent = formatTime(current); document.getElementById("remainingTime").textContent = `-${formatTime(Math.max(0, duration - current))}`; }
+    function setPlaying(playing) {
+      isPlaying = playing;
+      vinyl.classList.toggle("playing", playing);
+      vinylBtn.setAttribute("aria-pressed", String(playing));
+      vinylBtn.setAttribute("aria-label", `${playing ? "Pause" : "Play"} ${data.title}`);
+    }
+    function showPlayerError(message) { setPlaying(false); statusText.textContent = message; youtubeLink.classList.add("visible"); }
+    function updateProgress() {
+      if (!playerReady || !player || typeof player.getCurrentTime !== "function") return;
+      try {
+        duration = player.getDuration() || duration;
+        const current = player.getCurrentTime() || 0;
+        if (!isSeeking) { slider.max = Math.max(1, Math.floor(duration)); slider.value = Math.floor(current); slider.style.setProperty("--progress", `${duration ? current / duration * 100 : 0}%`); }
+        document.getElementById("elapsedTime").textContent = formatTime(current);
+        document.getElementById("remainingTime").textContent = `-${formatTime(Math.max(0, duration - current))}`;
+      } catch (error) { /* The iframe can be between states; the next poll will retry. */ }
+    }
     slider.addEventListener("input", () => { isSeeking = true; const value = Number(slider.value); slider.style.setProperty("--progress", `${duration ? value / duration * 100 : 0}%`); document.getElementById("elapsedTime").textContent = formatTime(value); document.getElementById("remainingTime").textContent = `-${formatTime(Math.max(0, duration - value))}`; });
-    slider.addEventListener("change", () => { if (player && duration) player.seekTo(Number(slider.value), true); isSeeking = false; updateProgress(); });
-    document.getElementById("restartBtn").addEventListener("click", () => { if (player && player.seekTo) { player.seekTo(0, true); player.playVideo(); setPlaying(true); } });
-    document.getElementById("pauseBtn").addEventListener("click", () => { if (player && player.pauseVideo) player.pauseVideo(); setPlaying(false); });
+    slider.addEventListener("change", () => { if (playerReady && player && duration) player.seekTo(Number(slider.value), true); isSeeking = false; updateProgress(); });
+    function play() {
+      if (!playerReady || !player) { statusText.textContent = "YouTube player is still loading…"; return; }
+      try { player.playVideo(); statusText.textContent = "Starting playback…"; }
+      catch (error) { showPlayerError("Could not start playback. Try the YouTube link."); }
+    }
+    document.getElementById("restartBtn").addEventListener("click", () => { if (!playerReady || !player) return; try { player.seekTo(0, true); player.playVideo(); statusText.textContent = "Starting playback…"; } catch (error) { showPlayerError("Could not restart. Try the YouTube link."); } });
+    document.getElementById("pauseBtn").addEventListener("click", () => { if (!playerReady || !player) return; try { player.pauseVideo(); } catch (error) { showPlayerError("Could not pause the player."); } });
+    vinylBtn.addEventListener("click", () => { if (isPlaying) { if (playerReady && player) player.pauseVideo(); } else play(); });
     window.setInterval(updateProgress, 500);
-    const tag = document.createElement("script"); tag.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(tag);
-    window.onYouTubeIframeAPIReady = function () { player = new YT.Player("ytplayer", { height: "1", width: "1", videoId: data.videoId, playerVars: { playsinline: 1, rel: 0 }, events: { onReady: () => { statusText.textContent = "Tap the record to play"; }, onStateChange: event => { if (event.data === YT.PlayerState.PLAYING) setPlaying(true); else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) setPlaying(false); } } }); };
-    vinylBtn.addEventListener("click", () => { if (!player || !player.playVideo) return; if (isPlaying) { player.pauseVideo(); setPlaying(false); } else { player.playVideo(); setPlaying(true); } });
+    window.onYouTubeIframeAPIReady = function () {
+      try {
+        player = new YT.Player("ytplayer", { width: "200", height: "200", videoId: data.videoId, playerVars: { playsinline: 1, rel: 0, enablejsapi: 1, origin: location.origin }, events: {
+          onReady: () => { playerReady = true; statusText.textContent = "Ready — tap the record or YouTube play button"; updateProgress(); },
+          onStateChange: event => {
+            if (event.data === YT.PlayerState.PLAYING) { setPlaying(true); statusText.textContent = `Playing ${data.title}`; youtubeLink.classList.remove("visible"); }
+            else if (event.data === YT.PlayerState.PAUSED) { setPlaying(false); statusText.textContent = `Paused — ${data.title}`; }
+            else if (event.data === YT.PlayerState.BUFFERING) { setPlaying(false); statusText.textContent = `Buffering ${data.title}…`; }
+            else if (event.data === YT.PlayerState.CUED) { setPlaying(false); statusText.textContent = `Ready — tap to play ${data.title}`; }
+            else if (event.data === YT.PlayerState.ENDED) { setPlaying(false); statusText.textContent = `${data.title} finished`; }
+            else if (event.data === YT.PlayerState.UNSTARTED) { setPlaying(false); statusText.textContent = `Ready — tap to play ${data.title}`; }
+            updateProgress();
+          },
+          onError: event => {
+            const messages = { 2: "Invalid YouTube video ID.", 5: "This video cannot be played in the embedded player.", 100: "This YouTube video is unavailable or removed.", 101: "The video owner does not allow embedded playback.", 150: "The video owner does not allow embedded playback.", 153: "YouTube could not verify this embed. Open it directly on YouTube." };
+            showPlayerError(`${messages[event.data] || `YouTube player error (${event.data}).`} Open it directly on YouTube.`);
+          }
+        } });
+      } catch (error) { showPlayerError("Could not load the YouTube player. Open the recitation on YouTube."); }
+    };
+    const apiScript = document.createElement("script");
+    apiScript.src = "https://www.youtube.com/iframe_api";
+    apiScript.onerror = () => showPlayerError("YouTube could not load (network or content blocker). Open the recitation on YouTube.");
+    document.head.appendChild(apiScript);
   </script>
 </body>
 </html>
