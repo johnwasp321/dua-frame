@@ -44,9 +44,6 @@
     .progress-slider::-moz-range-progress { height: 2px; background: #d5c59a; }
     .progress-slider::-webkit-slider-thumb { width: 10px; height: 10px; margin-top: -4px; appearance: none; -webkit-appearance: none; border: 1px solid #f4f7f5; border-radius: 50%; background: #bcae83; }
     .progress-slider::-moz-range-thumb { width: 10px; height: 10px; border: 1px solid #f4f7f5; border-radius: 50%; background: #bcae83; }
-    /* Keep the YouTube player entirely out of sight while retaining a valid player viewport. */
-    .hidden-audio { position: fixed; width: 200px; height: 200px; right: -220px; bottom: 0; overflow: hidden; opacity: .001; pointer-events: none; }
-    #ytplayer { display: block; width: 200px; height: 200px; border: 0; }
     @media (max-width: 600px) { body { padding: 16px; } .record-menu { width: 100%; } .record-dropdown { left: 12px; top: 52px; width: min(270px, calc(100vw - 24px)); max-height: 42vh; } .card { padding: 24px 20px 20px; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } .vinyl { animation-duration: .01ms; } }
   </style>
@@ -62,20 +59,21 @@
     <h1 id="title">Shia Adhan</h1><p class="subtitle" id="subtitle">Traditional Shia Adhan Recitation</p>
     <div class="playback-controls" role="group" aria-label="Playback controls">
       <button class="transport-btn" id="restartBtn" type="button" aria-label="Restart recitation" title="Restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/><path d="M12 7v5l3 2"/></svg></button>
-      <span class="status-text" id="statusText" aria-live="polite">Loading audio…</span>
+      <span class="status-text" id="statusText" aria-live="polite">Ready</span>
       <button class="transport-btn" id="pauseBtn" type="button" aria-label="Pause recitation" title="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
     </div>
     <div class="progress-wrap" role="group" aria-label="Recitation progress"><div class="time-labels"><span id="elapsedTime">0:00</span><span id="remainingTime">-0:00</span></div><input class="progress-slider" id="progressSlider" type="range" min="0" max="100" value="0" aria-label="Seek recitation" style="--progress:0%" /></div>
   </main>
-  <div class="hidden-audio" aria-hidden="true"><div id="ytplayer"></div></div>
+  <audio id="audioPlayer" preload="metadata"></audio>
   <script>
+    // These are the exact audio filenames uploaded to the repository root.
     const cards = {
-      adhan: { title: "Shia Adhan", subtitle: "Traditional Shia Adhan Recitation", image: "1.jpg", videoId: "uVXUp5f2dvo" },
-      ashura: { title: "Ziyarat Ashura", subtitle: "زيارة عاشوراء", image: "2.jpg", videoId: "1eLHZ7JwQBA" },
-      tawassul: { title: "Dua Tawassul", subtitle: "دعاء التوسل", image: "3.jpg", videoId: "N63Tp3PrwAU" },
-      kumail: { title: "Dua Kumail", subtitle: "دعاء كميل", image: "4.jpg", videoId: "mZ0QlAOGaLM" },
-      faraj: { title: "Dua al-Faraj", subtitle: "دعاء الفرج", image: "5.jpg", videoId: "DBujtNW6Dqo" },
-      ahad: { title: "Dua Ahad", subtitle: "دعاء العهد", image: "6.jpg", videoId: "48edK7csSXI" }
+      adhan: { title: "Shia Adhan", subtitle: "Traditional Shia Adhan Recitation", image: "1.jpg", audio: "Shia Azan (Live) - Shia.mp3" },
+      ashura: { title: "Ziyarat Ashura", subtitle: "زيارة عاشوراء", image: "2.jpg", audio: "زيارة عاشوراء  الحاج حسين غريّب - Sahar  قناة سحر الدينية-192kbps.mp3" },
+      tawassul: { title: "Dua Tawassul", subtitle: "دعاء التوسل", image: "3.jpg", audio: "Dua Tawassul by Hussain Ghareeb  دعاء التوسل  حسين غريب - Imanuna-192kbps.mp3" },
+      kumail: { title: "Dua Kumail", subtitle: "دعاء كميل", image: "4.jpg", audio: "Dua Kumayl Hussain Ghareeb ᴴᴰ l دعاء كميل حسين غريب - حيدر الدلفي-128kbps.mp3" },
+      faraj: { title: "Dua al-Faraj", subtitle: "دعاء الفرج", image: "5.jpg", audio: "Dua al Faraj by Abu Thar Al- Halawaji - noormohammadi.mp3" },
+      ahad: { title: "Dua Ahad", subtitle: "دعاء العهد", image: "6.jpg", audio: "Dua Al-Ahad by Hussain Ghareeb  دعاءﺀ العهد بصوت حسين غريب - Imanuna.mp3" }
     };
     const params = new URLSearchParams(location.search);
     const key = cards[params.get("card")] ? params.get("card") : "adhan";
@@ -95,64 +93,46 @@
     document.addEventListener("click", event => { if (!menu.contains(event.target) && menu.classList.contains("open")) { menu.classList.remove("open"); menuToggle.setAttribute("aria-expanded", "false"); menuToggle.setAttribute("aria-label", "Open recitation menu"); } });
     document.addEventListener("keydown", event => { if (event.key === "Escape") { menu.classList.remove("open"); menuToggle.setAttribute("aria-expanded", "false"); menuToggle.setAttribute("aria-label", "Open recitation menu"); } });
 
+    const audio = document.getElementById("audioPlayer"), status = document.getElementById("statusText"), vinyl = document.getElementById("vinyl"), vinylBtn = document.getElementById("vinylBtn"), slider = document.getElementById("progressSlider");
     document.getElementById("title").textContent = data.title;
     document.getElementById("subtitle").textContent = data.subtitle;
-    const statusText = document.getElementById("statusText"), vinyl = document.getElementById("vinyl"), vinylBtn = document.getElementById("vinylBtn"), slider = document.getElementById("progressSlider");
     vinylBtn.setAttribute("aria-label", `Play ${data.title}`);
     document.getElementById("vinylArt").style.backgroundImage = `url('${data.image}')`;
     document.getElementById("bgBlur").style.backgroundImage = `url('${data.image}')`;
-    let player, isPlaying = false, isSeeking = false, duration = 0, playerReady = false;
+    // Encode the whole filename so spaces and Arabic characters resolve correctly as a URL.
+    audio.src = encodeURIComponent(data.audio);
     function formatTime(seconds) { seconds = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0; return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`; }
     function setPlaying(playing) {
-      isPlaying = playing;
       vinyl.classList.toggle("playing", playing);
       vinylBtn.setAttribute("aria-pressed", String(playing));
       vinylBtn.setAttribute("aria-label", `${playing ? "Pause" : "Play"} ${data.title}`);
     }
-    function updateProgress() {
-      if (!playerReady || !player || typeof player.getCurrentTime !== "function") return;
-      try {
-        duration = player.getDuration() || duration;
-        const current = player.getCurrentTime() || 0;
-        if (!isSeeking) { slider.max = Math.max(1, Math.floor(duration)); slider.value = Math.floor(current); slider.style.setProperty("--progress", `${duration ? current / duration * 100 : 0}%`); }
-        document.getElementById("elapsedTime").textContent = formatTime(current);
-        document.getElementById("remainingTime").textContent = `-${formatTime(Math.max(0, duration - current))}`;
-      } catch (error) { /* Retry on the next progress update if the player is changing state. */ }
+    function playAudio() {
+      const result = audio.play();
+      if (result && typeof result.catch === "function") result.catch(() => { setPlaying(false); status.textContent = `Unable to play ${data.title}. Check the audio file.`; });
     }
-    slider.addEventListener("input", () => { isSeeking = true; const value = Number(slider.value); slider.style.setProperty("--progress", `${duration ? value / duration * 100 : 0}%`); document.getElementById("elapsedTime").textContent = formatTime(value); document.getElementById("remainingTime").textContent = `-${formatTime(Math.max(0, duration - value))}`; });
-    slider.addEventListener("change", () => { if (playerReady && player && duration) player.seekTo(Number(slider.value), true); isSeeking = false; updateProgress(); });
-    function play() {
-      if (!playerReady || !player) { statusText.textContent = "Audio is still loading…"; return; }
-      try { player.playVideo(); }
-      catch (error) { setPlaying(false); statusText.textContent = "Audio could not start."; }
-    }
-    document.getElementById("restartBtn").addEventListener("click", () => { if (!playerReady || !player) return; try { player.seekTo(0, true); player.playVideo(); } catch (error) { setPlaying(false); statusText.textContent = "Audio could not restart."; } });
-    document.getElementById("pauseBtn").addEventListener("click", () => { if (playerReady && player) player.pauseVideo(); });
-    vinylBtn.addEventListener("click", () => { if (isPlaying) { if (playerReady && player) player.pauseVideo(); } else play(); });
-    window.setInterval(updateProgress, 500);
-    window.onYouTubeIframeAPIReady = function () {
-      try {
-        player = new YT.Player("ytplayer", { width: "200", height: "200", videoId: data.videoId, playerVars: { playsinline: 1, rel: 0, enablejsapi: 1, origin: location.origin }, events: {
-          onReady: () => { playerReady = true; statusText.textContent = "Ready — tap the record"; updateProgress(); },
-          onStateChange: event => {
-            if (event.data === YT.PlayerState.PLAYING) { setPlaying(true); statusText.textContent = `Playing ${data.title}`; }
-            else if (event.data === YT.PlayerState.PAUSED) { setPlaying(false); statusText.textContent = `Paused — ${data.title}`; }
-            else if (event.data === YT.PlayerState.BUFFERING) { setPlaying(false); statusText.textContent = `Loading ${data.title}…`; }
-            else if (event.data === YT.PlayerState.CUED || event.data === YT.PlayerState.UNSTARTED) { setPlaying(false); statusText.textContent = "Ready — tap the record"; }
-            else if (event.data === YT.PlayerState.ENDED) { setPlaying(false); statusText.textContent = `${data.title} finished`; }
-            updateProgress();
-          },
-          onError: event => {
-            setPlaying(false);
-            statusText.textContent = event.data === 101 || event.data === 150 ? "Audio unavailable for this selection." : "Could not load this audio.";
-          }
-        } });
-      } catch (error) { setPlaying(false); statusText.textContent = "Could not load this audio."; }
-    };
-    const apiScript = document.createElement("script");
-    apiScript.src = "https://www.youtube.com/iframe_api";
-    apiScript.onerror = () => { setPlaying(false); statusText.textContent = "Audio could not load. Check your connection."; };
-    document.head.appendChild(apiScript);
+    vinylBtn.addEventListener("click", () => { if (audio.paused) playAudio(); else audio.pause(); });
+    document.getElementById("pauseBtn").addEventListener("click", () => audio.pause());
+    document.getElementById("restartBtn").addEventListener("click", () => { audio.currentTime = 0; playAudio(); });
+    audio.addEventListener("playing", () => { setPlaying(true); status.textContent = `Playing ${data.title}`; });
+    audio.addEventListener("waiting", () => { setPlaying(false); status.textContent = `Loading ${data.title}…`; });
+    audio.addEventListener("pause", () => { setPlaying(false); if (audio.currentTime > 0 && !audio.ended) status.textContent = `Paused — ${data.title}`; });
+    audio.addEventListener("ended", () => { setPlaying(false); status.textContent = `${data.title} finished`; });
+    audio.addEventListener("loadedmetadata", () => { slider.max = Math.max(1, Math.floor(audio.duration || 1)); status.textContent = `Ready — tap the record to play ${data.title}`; });
+    audio.addEventListener("error", () => { setPlaying(false); status.textContent = `Audio file could not be loaded: ${data.title}`; });
+    audio.addEventListener("timeupdate", () => {
+      const current = audio.currentTime || 0, duration = audio.duration || 0;
+      document.getElementById("elapsedTime").textContent = formatTime(current);
+      document.getElementById("remainingTime").textContent = `-${formatTime(Math.max(0, duration - current))}`;
+      if (!slider.matches(":active")) { slider.value = Math.floor(current); slider.style.setProperty("--progress", `${duration ? current / duration * 100 : 0}%`); }
+    });
+    slider.addEventListener("input", () => {
+      const value = Number(slider.value), duration = audio.duration || 0;
+      document.getElementById("elapsedTime").textContent = formatTime(value);
+      document.getElementById("remainingTime").textContent = `-${formatTime(Math.max(0, duration - value))}`;
+      slider.style.setProperty("--progress", `${duration ? value / duration * 100 : 0}%`);
+    });
+    slider.addEventListener("change", () => { if (Number.isFinite(audio.duration)) audio.currentTime = Number(slider.value); });
   </script>
 </body>
 </html>
