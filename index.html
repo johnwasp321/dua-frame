@@ -10,6 +10,9 @@
     body { min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow-x: hidden; background: #101513; color: #f4f7f5; text-align: center; padding: 20px; }
     .bg-blur { position: fixed; inset: -24px; z-index: 0; background-size: cover; background-position: center; filter: blur(34px) brightness(.35) saturate(.72); transform: scale(1.05); pointer-events: none; }
     .bg-shade { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(110deg, rgba(10,18,16,.68), rgba(7,11,10,.48)); }
+    .light-dots { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+    .light-dot { position: absolute; left: var(--x); top: var(--y); width: var(--dot-size); height: var(--dot-size); border-radius: 50%; background: #fffac7; opacity: 0; box-shadow: 0 0 7px 3px rgba(255,248,216,.82), 0 0 18px 8px rgba(255,248,216,.30), 0 0 32px 12px rgba(255,248,216,.12); animation: drift-fade var(--duration) linear var(--delay) infinite; }
+    @keyframes drift-fade { 0% { opacity: 0; transform: translate3d(0,12px,0) scale(.5); } 16% { opacity: var(--peak-opacity); } 58% { opacity: var(--peak-opacity); } 100% { opacity: 0; transform: translate3d(var(--drift-x),-78px,0) scale(1); } }
     .record-menu { position: fixed; inset: 0 auto 0 0; width: min(320px, 42vw); z-index: 5; text-align: left; pointer-events: none; }
     .menu-toggle { position: absolute; top: 12px; left: 12px; width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: transparent; color: #fff; cursor: pointer; pointer-events: auto; }
     .menu-toggle:focus-visible, .record-choice:focus-visible, .vinyl-btn:focus-visible, .transport-btn:focus-visible, .progress-slider:focus-visible { outline: 2px solid #e8d9ad; outline-offset: 3px; }
@@ -19,7 +22,7 @@
     .record-choice:hover, .record-choice[aria-current="true"] { background: rgba(5,12,10,.78); }
     .mini-vinyl { width: 58px; height: 58px; flex: 0 0 58px; display: grid; place-items: center; border: 2px solid #292929; border-radius: 50%; background: repeating-radial-gradient(circle, #282828 0 2px, #151515 2.5px 4px); }
     .mini-art { width: 29px; height: 29px; border-radius: 50%; background-size: cover; background-position: center; border: 2px solid #c9bd91; }
-    .card { position: relative; z-index: 2; width: min(360px, 100%); padding: 26px 26px 22px; background: rgba(18,24,22,.72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.17); border-radius: 24px; box-shadow: 0 20px 70px rgba(0,0,0,.35); }
+    .card { position: relative; z-index: 4; width: min(360px, 100%); padding: 26px 26px 22px; background: rgba(18,24,22,.72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.17); border-radius: 24px; box-shadow: 0 20px 70px rgba(0,0,0,.35); }
     .vinyl-btn { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; display: block; margin: 0 auto 20px; border-radius: 50%; }
     .vinyl { width: 214px; height: 214px; max-width: 62vw; max-height: 62vw; display: grid; place-items: center; position: relative; border-radius: 50%; background: radial-gradient(circle at 27% 20%, rgba(255,255,255,.18), transparent 18%), repeating-radial-gradient(circle, #242424 0 2px, #101010 2.5px 4px); box-shadow: 0 12px 30px rgba(0,0,0,.48); animation: spin 8s linear infinite; animation-play-state: paused; }
     .vinyl::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: linear-gradient(125deg, rgba(255,255,255,.18), transparent 20% 58%, rgba(255,255,255,.05) 67%, transparent 80%); pointer-events: none; }
@@ -43,11 +46,12 @@
     .progress-slider::-webkit-slider-thumb { width: 10px; height: 10px; margin-top: -4px; appearance: none; -webkit-appearance: none; border: 1px solid #f4f7f5; border-radius: 50%; background: #bcae83; }
     .progress-slider::-moz-range-thumb { width: 10px; height: 10px; border: 1px solid #f4f7f5; border-radius: 50%; background: #bcae83; }
     @media (max-width: 600px) { body { padding: 16px; } .record-menu { width: 100%; } .record-dropdown { left: 12px; top: 52px; width: min(270px, calc(100vw - 24px)); max-height: 42vh; } .card { padding: 24px 20px 20px; } }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } .vinyl { animation-duration: .01ms; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } .light-dots { display: none; } .vinyl { animation-duration: .01ms; } }
   </style>
 </head>
 <body>
   <div class="bg-blur" id="bgBlur" aria-hidden="true"></div><div class="bg-shade" aria-hidden="true"></div>
+  <div class="light-dots" id="lightDots" aria-hidden="true"></div>
   <nav class="record-menu open" id="recordMenu" aria-label="Choose a recitation">
     <button class="menu-toggle" id="menuToggle" type="button" aria-label="Close recitation menu" aria-expanded="true" aria-controls="recordDropdown"></button>
     <div class="record-dropdown" id="recordDropdown" aria-label="Recitations"></div>
@@ -65,12 +69,11 @@
   <audio id="audioPlayer" preload="metadata"></audio>
   <script>
     const cards = {
-      adhan: { title: "Shia Adhan", subtitle: "Traditional Shia Adhan Recitation", image: "1.jpg", audio: "Shia-adhan.opus" },
+      adhan: { title: "Shia Adhan", subtitle: "Traditional Shia Adhan Recitation", image: "1.jpg", audio: "أذان شهر رمضان 2024 - الحاج أباذر الحلواجي ｜ New Adhan for the month of Ramadan - أباذر الحلواجي Abather Alhalwachi l.mp3" },
       ashura: { title: "Ziyarat Ashura", subtitle: "زيارة عاشوراء", image: "2.jpg", audio: "زيارة عاشوراء  الحاج حسين غريّب - Sahar  قناة سحر الدينية-192kbps.mp3" },
       tawassul: { title: "Dua Tawassul", subtitle: "دعاء التوسل", image: "3.jpg", audio: "Dua Tawassul by Hussain Ghareeb  دعاء التوسل  حسين غريب - Imanuna-192kbps.mp3" },
       kumail: { title: "Dua Kumail", subtitle: "دعاء كميل", image: "4.jpg", audio: "Dua Kumayl Hussain Ghareeb ᴴᴰ l دعاء كميل حسين غريب - حيدر الدلفي-128kbps.mp3" },
       faraj: { title: "Dua al-Faraj", subtitle: "دعاء الفرج", image: "5.jpg", audio: "Dua al Faraj by Abu Thar Al- Halawaji - noormohammadi.mp3" },
-      // Match the exact uploaded path: it contains Arabic presentation character U+FE80 after دع, not a second ي spelling.
       ahad: { title: "Dua Ahad", subtitle: "دعاء العهد", image: "6.jpg", audio: "Dua Al-Ahad by Hussain Ghareeb  دعاﺀ العهد بصوت حسين غريب - Imanuna.mp3" }
     };
     const params = new URLSearchParams(location.search);
@@ -91,6 +94,18 @@
     document.addEventListener("click", event => { if (!menu.contains(event.target) && menu.classList.contains("open")) { menu.classList.remove("open"); menuToggle.setAttribute("aria-expanded", "false"); menuToggle.setAttribute("aria-label", "Open recitation menu"); } });
     document.addEventListener("keydown", event => { if (event.key === "Escape") { menu.classList.remove("open"); menuToggle.setAttribute("aria-expanded", "false"); menuToggle.setAttribute("aria-label", "Open recitation menu"); } });
 
+    const lightDots = document.getElementById("lightDots"), reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    function spawnLightDot() {
+      if (reducedMotion.matches) return;
+      const dot = document.createElement("span"); dot.className = "light-dot";
+      dot.style.setProperty("--x", `${3 + Math.random() * 94}%`); dot.style.setProperty("--y", `${18 + Math.random() * 78}%`);
+      dot.style.setProperty("--dot-size", `${2 + Math.random() * 3.5}px`); dot.style.setProperty("--duration", `${7 + Math.random() * 8}s`);
+      dot.style.setProperty("--delay", `${Math.random() * -12}s`); dot.style.setProperty("--peak-opacity", `${.65 + Math.random() * .35}`);
+      dot.style.setProperty("--drift-x", `${-24 + Math.random() * 48}px`); lightDots.append(dot);
+    }
+    for (let i = 0; i < 10; i++) window.setTimeout(spawnLightDot, i * 320);
+    reducedMotion.addEventListener?.("change", event => { if (!event.matches) spawnLightDot(); else lightDots.replaceChildren(); });
+
     const audio = document.getElementById("audioPlayer"), status = document.getElementById("statusText"), vinyl = document.getElementById("vinyl"), vinylBtn = document.getElementById("vinylBtn"), slider = document.getElementById("progressSlider");
     document.getElementById("title").textContent = data.title;
     document.getElementById("subtitle").textContent = data.subtitle;
@@ -99,15 +114,8 @@
     document.getElementById("bgBlur").style.backgroundImage = `url('${data.image}')`;
     audio.src = encodeURI(data.audio);
     function formatTime(seconds) { seconds = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0; return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`; }
-    function setPlaying(playing) {
-      vinyl.classList.toggle("playing", playing);
-      vinylBtn.setAttribute("aria-pressed", String(playing));
-      vinylBtn.setAttribute("aria-label", `${playing ? "Pause" : "Play"} ${data.title}`);
-    }
-    function playAudio() {
-      const result = audio.play();
-      if (result && typeof result.catch === "function") result.catch(() => { setPlaying(false); status.textContent = `Unable to play ${data.title}. Check the audio file.`; });
-    }
+    function setPlaying(playing) { vinyl.classList.toggle("playing", playing); vinylBtn.setAttribute("aria-pressed", String(playing)); vinylBtn.setAttribute("aria-label", `${playing ? "Pause" : "Play"} ${data.title}`); }
+    function playAudio() { const result = audio.play(); if (result && typeof result.catch === "function") result.catch(() => { setPlaying(false); status.textContent = `Unable to play ${data.title}. Check the audio file.`; }); }
     vinylBtn.addEventListener("click", () => { if (audio.paused) playAudio(); else audio.pause(); });
     document.getElementById("pauseBtn").addEventListener("click", () => audio.pause());
     document.getElementById("restartBtn").addEventListener("click", () => { audio.currentTime = 0; playAudio(); });
@@ -117,18 +125,8 @@
     audio.addEventListener("ended", () => { setPlaying(false); status.textContent = `${data.title} finished`; });
     audio.addEventListener("loadedmetadata", () => { slider.max = Math.max(1, Math.floor(audio.duration || 1)); status.textContent = `Ready — tap the record to play ${data.title}`; });
     audio.addEventListener("error", () => { setPlaying(false); status.textContent = `Audio file could not be loaded: ${data.title}`; });
-    audio.addEventListener("timeupdate", () => {
-      const current = audio.currentTime || 0, duration = audio.duration || 0;
-      document.getElementById("elapsedTime").textContent = formatTime(current);
-      document.getElementById("remainingTime").textContent = `-${formatTime(Math.max(0, duration - current))}`;
-      if (!slider.matches(":active")) { slider.value = Math.floor(current); slider.style.setProperty("--progress", `${duration ? current / duration * 100 : 0}%`); }
-    });
-    slider.addEventListener("input", () => {
-      const value = Number(slider.value), duration = audio.duration || 0;
-      document.getElementById("elapsedTime").textContent = formatTime(value);
-      document.getElementById("remainingTime").textContent = `-${formatTime(Math.max(0, duration - value))}`;
-      slider.style.setProperty("--progress", `${duration ? value / duration * 100 : 0}%`);
-    });
+    audio.addEventListener("timeupdate", () => { const current = audio.currentTime || 0, duration = audio.duration || 0; document.getElementById("elapsedTime").textContent = formatTime(current); document.getElementById("remainingTime").textContent = `-${formatTime(Math.max(0, duration - current))}`; if (!slider.matches(":active")) { slider.value = Math.floor(current); slider.style.setProperty("--progress", `${duration ? current / duration * 100 : 0}%`); } });
+    slider.addEventListener("input", () => { const value = Number(slider.value), duration = audio.duration || 0; document.getElementById("elapsedTime").textContent = formatTime(value); document.getElementById("remainingTime").textContent = `-${formatTime(Math.max(0, duration - value))}`; slider.style.setProperty("--progress", `${duration ? value / duration * 100 : 0}%`); });
     slider.addEventListener("change", () => { if (Number.isFinite(audio.duration)) audio.currentTime = Number(slider.value); });
   </script>
 </body>
