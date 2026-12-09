@@ -13,15 +13,7 @@
     .light-dots { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
     .light-dot { position: absolute; left: var(--x); top: var(--y); width: var(--dot-size); height: var(--dot-size); border-radius: 50%; background: #fffac7; opacity: 0; box-shadow: 0 0 7px 3px rgba(255,248,216,.82), 0 0 18px 8px rgba(255,248,216,.30), 0 0 32px 12px rgba(255,248,216,.12); animation: drift-fade var(--duration) linear var(--delay) infinite; }
     @keyframes drift-fade { 0% { opacity: 0; transform: translate3d(0,12px,0) scale(.5); } 16% { opacity: var(--peak-opacity); } 58% { opacity: var(--peak-opacity); } 100% { opacity: 0; transform: translate3d(var(--drift-x),-78px,0) scale(1); } }
-    .record-menu { position: fixed; inset: 0 auto 0 0; width: min(320px, 42vw); z-index: 5; text-align: left; pointer-events: none; }
-    .menu-toggle { position: absolute; top: 12px; left: 12px; width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: transparent; color: #fff; cursor: pointer; pointer-events: auto; }
-    .menu-toggle:focus-visible, .record-choice:focus-visible, .vinyl-btn:focus-visible, .transport-btn:focus-visible, .progress-slider:focus-visible { outline: 2px solid #e8d9ad; outline-offset: 3px; }
-    .record-dropdown { position: absolute; top: 54px; left: 16px; width: min(282px, calc(100vw - 32px)); max-height: calc(100vh - 70px); overflow-y: auto; padding: 0 0 8px; pointer-events: auto; }
-    .record-menu:not(.open) .record-dropdown { display: none; }
-    .record-choice { width: 100%; min-height: 72px; display: flex; align-items: center; gap: 13px; padding: 7px 10px; border: 0; border-radius: 11px; color: #f4f7f5; background: transparent; text-align: left; font-size: .9rem; cursor: pointer; }
-    .record-choice:hover, .record-choice[aria-current="true"] { background: rgba(5,12,10,.78); }
-    .mini-vinyl { width: 58px; height: 58px; flex: 0 0 58px; display: grid; place-items: center; border: 2px solid #292929; border-radius: 50%; background: repeating-radial-gradient(circle, #282828 0 2px, #151515 2.5px 4px); }
-    .mini-art { width: 29px; height: 29px; border-radius: 50%; background-size: cover; background-position: center; border: 2px solid #c9bd91; }
+    .vinyl-btn:focus-visible, .transport-btn:focus-visible, .progress-slider:focus-visible { outline: 2px solid #e8d9ad; outline-offset: 3px; }
     .card { position: relative; z-index: 4; width: min(360px, 100%); padding: 26px 26px 22px; background: rgba(18,24,22,.72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.17); border-radius: 24px; box-shadow: 0 20px 70px rgba(0,0,0,.35); }
     .vinyl-btn { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; display: block; margin: 0 auto 20px; border-radius: 50%; }
     .vinyl { width: 214px; height: 214px; max-width: 62vw; max-height: 62vw; display: grid; place-items: center; position: relative; border-radius: 50%; background: radial-gradient(circle at 27% 20%, rgba(255,255,255,.18), transparent 18%), repeating-radial-gradient(circle, #242424 0 2px, #101010 2.5px 4px); box-shadow: 0 12px 30px rgba(0,0,0,.48); animation: spin 8s linear infinite; animation-play-state: paused; }
@@ -45,17 +37,13 @@
     .progress-slider::-moz-range-progress { height: 2px; background: #d5c59a; }
     .progress-slider::-webkit-slider-thumb { width: 10px; height: 10px; margin-top: -4px; appearance: none; -webkit-appearance: none; border: 1px solid #f4f7f5; border-radius: 50%; background: #bcae83; }
     .progress-slider::-moz-range-thumb { width: 10px; height: 10px; border: 1px solid #f4f7f5; border-radius: 50%; background: #bcae83; }
-    @media (max-width: 600px) { body { padding: 16px; } .record-menu { width: 100%; } .record-dropdown { left: 12px; top: 52px; width: min(270px, calc(100vw - 24px)); max-height: 42vh; } .card { padding: 24px 20px 20px; } }
+    @media (max-width: 600px) { body { padding: 16px; } .card { padding: 24px 20px 20px; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } .light-dots { display: none; } .vinyl { animation-duration: .01ms; } }
   </style>
 </head>
 <body>
   <div class="bg-blur" id="bgBlur" aria-hidden="true"></div><div class="bg-shade" aria-hidden="true"></div>
   <div class="light-dots" id="lightDots" aria-hidden="true"></div>
-  <nav class="record-menu open" id="recordMenu" aria-label="Choose a recitation">
-    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Close recitation menu" aria-expanded="true" aria-controls="recordDropdown"></button>
-    <div class="record-dropdown" id="recordDropdown" aria-label="Recitations"></div>
-  </nav>
   <main class="card">
     <button class="vinyl-btn" id="vinylBtn" type="button" aria-label="Play Shia Adhan" aria-pressed="false"><span class="vinyl" id="vinyl" aria-hidden="true"><span class="vinyl-art" id="vinylArt"></span><span class="vinyl-hole"></span></span></button>
     <h1 id="title">Shia Adhan</h1><p class="subtitle" id="subtitle">Traditional Shia Adhan Recitation</p>
@@ -69,8 +57,8 @@
   <audio id="audioPlayer" preload="metadata"></audio>
   <script>
     const cards = {
-      adhan: { title: "Shia Adhan", subtitle: "Traditional Shia Adhan Recitation", image: "1.jpg", audio: "أذان شهر رمضان 2024 - الحاج أباذر الحلواجي ｜ New Adhan for the month of Ramadan - أباذر الحلواجي Abather Alhalwachi l.mp3" },
-      ashura: { title: "Ziyarat Ashura", subtitle: "زيارة عاشوراء", image: "2.jpg", audio: "زيارة عاشوراء  الحاج حسين غريّب - Sahar  قناة سحر الدينية-192kbps.mp3" },
+      adhan: { title: "Shia Adhan", subtitle: "Traditional Shia Adhan Recitation", image: "1.jpg", audio: "أذان شهر رمضان 2024 - الحاج أباذر الحلواجي ｜ New Adhan for the month of Ramadan - الحاج أباذر الحلواجي Abather Alhalwachi.mp3" },
+      ashura: { title: "Ziyarat Ashura", subtitle: "زيارة عاشوراء", image: "2.jpg", audio: "زيارة عاشوراء  الحاج حسين غريّب - Sahar  قناة سحر الديني-192kbps.mp3" },
       tawassul: { title: "Dua Tawassul", subtitle: "دعاء التوسل", image: "3.jpg", audio: "Dua Tawassul by Hussain Ghareeb  دعاء التوسل  حسين غريب - Imanuna-192kbps.mp3" },
       kumail: { title: "Dua Kumail", subtitle: "دعاء كميل", image: "4.jpg", audio: "Dua Kumayl Hussain Ghareeb ᴴᴰ l دعاء كميل حسين غريب - حيدر الدلفي-128kbps.mp3" },
       faraj: { title: "Dua al-Faraj", subtitle: "دعاء الفرج", image: "5.jpg", audio: "Dua al Faraj by Abu Thar Al- Halawaji - noormohammadi.mp3" },
@@ -79,20 +67,6 @@
     const params = new URLSearchParams(location.search);
     const key = cards[params.get("card")] ? params.get("card") : "adhan";
     const data = cards[key];
-    const menu = document.getElementById("recordMenu"), menuToggle = document.getElementById("menuToggle"), dropdown = document.getElementById("recordDropdown");
-    Object.entries(cards).forEach(([cardKey, card]) => {
-      const choice = document.createElement("button"); choice.type = "button"; choice.className = "record-choice";
-      choice.setAttribute("aria-label", card.title); choice.setAttribute("aria-current", String(cardKey === key));
-      const miniVinyl = document.createElement("span"); miniVinyl.className = "mini-vinyl";
-      const miniArt = document.createElement("span"); miniArt.className = "mini-art"; miniArt.style.backgroundImage = `url('${card.image}')`;
-      const label = document.createElement("span"); label.textContent = card.title;
-      miniVinyl.append(miniArt); choice.append(miniVinyl, label);
-      choice.addEventListener("click", () => { if (cardKey !== key) location.href = `?card=${encodeURIComponent(cardKey)}`; else { menu.classList.remove("open"); menuToggle.setAttribute("aria-expanded", "false"); } });
-      dropdown.append(choice);
-    });
-    menuToggle.addEventListener("click", () => { const open = menu.classList.toggle("open"); menuToggle.setAttribute("aria-expanded", String(open)); menuToggle.setAttribute("aria-label", open ? "Close recitation menu" : "Open recitation menu"); });
-    document.addEventListener("click", event => { if (!menu.contains(event.target) && menu.classList.contains("open")) { menu.classList.remove("open"); menuToggle.setAttribute("aria-expanded", "false"); menuToggle.setAttribute("aria-label", "Open recitation menu"); } });
-    document.addEventListener("keydown", event => { if (event.key === "Escape") { menu.classList.remove("open"); menuToggle.setAttribute("aria-expanded", "false"); menuToggle.setAttribute("aria-label", "Open recitation menu"); } });
 
     const lightDots = document.getElementById("lightDots"), reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     function spawnLightDot() {
