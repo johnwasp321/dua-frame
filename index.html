@@ -15,6 +15,7 @@
 
     body {
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -111,6 +112,7 @@
       padding: 0;
       color: inherit;
       cursor: pointer;
+      touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
       display: block;
       margin: 0 auto 20px;
@@ -214,6 +216,8 @@
       color: rgba(244, 247, 245, 0.94);
       background: transparent;
       cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
       transition: transform 0.15s ease, color 0.15s ease;
     }
 
@@ -232,11 +236,16 @@
       stroke-linejoin: round;
     }
 
+    .is-hidden {
+      display: none !important;
+    }
+
     .status-text {
       min-width: 0;
       color: rgba(244, 247, 245, 0.88);
       font-size: 0.78rem;
       line-height: 1.3;
+      padding: 0 4px;
     }
 
     .progress-wrap {
@@ -255,7 +264,7 @@
     .progress-slider {
       display: block;
       width: 100%;
-      height: 14px;
+      height: 18px;
       margin: 0;
       appearance: none;
       -webkit-appearance: none;
@@ -286,9 +295,9 @@
     }
 
     .progress-slider::-webkit-slider-thumb {
-      width: 10px;
-      height: 10px;
-      margin-top: -4px;
+      width: 12px;
+      height: 12px;
+      margin-top: -5px;
       appearance: none;
       -webkit-appearance: none;
       border: 1px solid #f4f7f5;
@@ -297,8 +306,8 @@
     }
 
     .progress-slider::-moz-range-thumb {
-      width: 10px;
-      height: 10px;
+      width: 12px;
+      height: 12px;
       border: 1px solid #f4f7f5;
       border-radius: 50%;
       background: #bcae83;
@@ -353,13 +362,13 @@
         </svg>
       </button>
 
-      <span class="status-text" id="statusText" aria-live="polite">Loading audio…</span>
+      <span class="status-text" id="statusText" aria-live="polite">Tap vinyl or play to listen</span>
 
       <button class="transport-btn" id="playPauseBtn" type="button" aria-label="Play recitation" title="Play">
         <svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true">
-          <polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none" />
+          <polygon points="7 4 20 12 7 20 7 4" fill="currentColor" stroke="none" />
         </svg>
-        <svg id="pauseIcon" viewBox="0 0 24 24" aria-hidden="true" hidden>
+        <svg id="pauseIcon" class="is-hidden" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M8 5v14M16 5v14" />
         </svg>
       </button>
@@ -383,7 +392,7 @@
     </div>
   </main>
 
-  <audio id="audioPlayer" preload="metadata"></audio>
+  <audio id="audioPlayer" preload="auto" playsinline></audio>
 
   <script>
     const cards = {
@@ -426,7 +435,8 @@
     };
 
     const params = new URLSearchParams(location.search);
-    const key = cards[params.get("card")] ? params.get("card") : "adhan";
+    const rawCard = (params.get("card") || "").toLowerCase().trim();
+    const key = Object.prototype.hasOwnProperty.call(cards, rawCard) ? rawCard : "adhan";
     const data = cards[key];
 
     const lightDots = document.getElementById("lightDots");
@@ -470,25 +480,32 @@
     const elapsedTime = document.getElementById("elapsedTime");
     const remainingTime = document.getElementById("remainingTime");
 
+    let isSeeking = false;
+
     document.title = `${data.title} — Dua NFC Player`;
     document.getElementById("title").textContent = data.title;
     document.getElementById("subtitle").textContent = data.subtitle;
+    vinylBtn.setAttribute("aria-label", `Play ${data.title}`);
     document.getElementById("vinylArt").style.backgroundImage = `url('${data.image}')`;
     document.getElementById("bgBlur").style.backgroundImage = `url('${data.image}')`;
     audio.src = data.audio;
 
     if ("mediaSession" in navigator) {
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: data.title,
-        artist: data.subtitle,
-        album: "Dua NFC Vinyl Player",
-        artwork: [{ src: new URL(data.image, location.href).href, sizes: "512x512", type: "image/jpeg" }]
-      });
-      navigator.mediaSession.setActionHandler("play", playAudio);
-      navigator.mediaSession.setActionHandler("pause", () => audio.pause());
-      navigator.mediaSession.setActionHandler("seekto", (details) => {
-        if (Number.isFinite(details.seekTime)) audio.currentTime = details.seekTime;
-      });
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: data.title,
+          artist: data.subtitle,
+          album: "Dua NFC Vinyl Player",
+          artwork: [{ src: new URL(data.image, location.href).href, sizes: "512x512", type: "image/jpeg" }]
+        });
+        navigator.mediaSession.setActionHandler("play", playAudio);
+        navigator.mediaSession.setActionHandler("pause", () => audio.pause());
+        navigator.mediaSession.setActionHandler("seekto", (details) => {
+          if (Number.isFinite(details.seekTime) && audio.readyState > 0) {
+            audio.currentTime = details.seekTime;
+          }
+        });
+      } catch (_) {}
     }
 
     function formatTime(seconds) {
@@ -502,8 +519,8 @@
       vinylBtn.setAttribute("aria-label", `${isPlaying ? "Pause" : "Play"} ${data.title}`);
       playPauseBtn.setAttribute("aria-label", `${isPlaying ? "Pause" : "Play"} recitation`);
       playPauseBtn.setAttribute("title", isPlaying ? "Pause" : "Play");
-      playIcon.hidden = isPlaying;
-      pauseIcon.hidden = !isPlaying;
+      playIcon.classList.toggle("is-hidden", isPlaying);
+      pauseIcon.classList.toggle("is-hidden", !isPlaying);
     }
 
     function togglePlayback() {
@@ -528,7 +545,9 @@
     playPauseBtn.addEventListener("click", togglePlayback);
 
     restartBtn.addEventListener("click", () => {
-      audio.currentTime = 0;
+      if (audio.readyState > 0) {
+        audio.currentTime = 0;
+      }
       playAudio();
     });
 
@@ -558,7 +577,9 @@
       const duration = Math.max(1, Math.floor(audio.duration || 1));
       slider.max = duration;
       remainingTime.textContent = `-${formatTime(audio.duration)}`;
-      statusText.textContent = `Tap vinyl or play to listen`;
+      if (audio.paused) {
+        statusText.textContent = `Tap vinyl or play to listen`;
+      }
     });
 
     audio.addEventListener("error", () => {
@@ -567,18 +588,17 @@
     });
 
     audio.addEventListener("timeupdate", () => {
+      if (isSeeking) return;
       const current = audio.currentTime || 0;
       const duration = audio.duration || 0;
       elapsedTime.textContent = formatTime(current);
       remainingTime.textContent = `-${formatTime(Math.max(0, duration - current))}`;
-
-      if (!slider.matches(":active")) {
-        slider.value = Math.floor(current);
-        slider.style.setProperty("--progress", `${duration ? (current / duration) * 100 : 0}%`);
-      }
+      slider.value = Math.floor(current);
+      slider.style.setProperty("--progress", `${duration ? (current / duration) * 100 : 0}%`);
     });
 
     slider.addEventListener("input", () => {
+      isSeeking = true;
       const value = Number(slider.value);
       const duration = audio.duration || 0;
       elapsedTime.textContent = formatTime(value);
@@ -587,10 +607,12 @@
     });
 
     slider.addEventListener("change", () => {
-      if (Number.isFinite(audio.duration)) {
+      if (Number.isFinite(audio.duration) && audio.readyState > 0) {
         audio.currentTime = Number(slider.value);
       }
+      isSeeking = false;
     });
   </script>
 </body>
 </html>
+ 
