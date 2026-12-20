@@ -57,15 +57,17 @@
   <audio id="audioPlayer" preload="metadata"></audio>
   <script>
     const cards = {
-      adhan: { title: "Shia Adhan", subtitle: "Traditional Shia Adhan Recitation", image: "1.jpg", audio: "أذان شهر رمضان 2024 - الحاج أباذر الحلواجي ｜ New Adhan for the month of Ramadan - الحاج أباذر الحلواجي Abather Alhalwachi.mp3" },
-      ashura: { title: "Ziyarat Ashura", subtitle: "زيارة عاشوراء", image: "2.jpg", audio: "زيارة عاشوراء  الحاج حسين غريّب - Sahar  قناة سحر الديني-192kbps.mp3" },
+      adhan: { title: "Shia Adhan", subtitle: "Traditional Shia Adhan Recitation", image: "1.jpg", audio: "أذان شهر رمضان 2024 - الحاج أباذر الحلواجي ｜ New Adhan for the month of Ramadan - أباذر الحلواجي Abather Alhalwachi l.mp3" },
+      ashura: { title: "Ziyarat Ashura", subtitle: "زيارة عاشوراء", image: "2.jpg", audio: "زيارة عاشوراء  الحاج حسين غريّب - Sahar  قناة سحر الدينية-192kbps.mp3" },
       tawassul: { title: "Dua Tawassul", subtitle: "دعاء التوسل", image: "3.jpg", audio: "Dua Tawassul by Hussain Ghareeb  دعاء التوسل  حسين غريب - Imanuna-192kbps.mp3" },
       kumail: { title: "Dua Kumail", subtitle: "دعاء كميل", image: "4.jpg", audio: "Dua Kumayl Hussain Ghareeb ᴴᴰ l دعاء كميل حسين غريب - حيدر الدلفي-128kbps.mp3" },
       faraj: { title: "Dua al-Faraj", subtitle: "دعاء الفرج", image: "5.jpg", audio: "Dua al Faraj by Abu Thar Al- Halawaji - noormohammadi.mp3" },
-      ahad: { title: "Dua Ahad", subtitle: "دعاء العهد", image: "6.jpg", audio: "Dua Al-Ahad by Hussain Ghareeb  دعاﺀ العهد بصوت حسين غريب - Imanuna.mp3" }
+      ahad: { title: "Dua Ahad", subtitle: "دعاء العهد", image: "images.jpg", audio: "Dua Al-Ahad by Hussain Ghareeb  دعاﺀ العهد بصوت حسين غريب - Imanuna.mp3" }
     };
     const params = new URLSearchParams(location.search);
-    const key = cards[params.get("card")] ? params.get("card") : "adhan";
+    const requestedCard = params.get("card")?.trim().toLowerCase();
+    const numericCard = requestedCard?.match(/^(?:card[-_]?)?([1-6])$/)?.[1];
+    const key = cards[requestedCard] ? requestedCard : numericCard ? Object.keys(cards)[Number(numericCard) - 1] : "adhan";
     const data = cards[key];
 
     const lightDots = document.getElementById("lightDots"), reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
